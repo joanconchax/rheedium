@@ -109,6 +109,8 @@ def plot_rheed(
     figsize: Tuple[float, float] = (8, 10),
     x_extent: Optional[Tuple[float, float]] = None,
     y_extent: Optional[Tuple[float, float]] = None,
+    title_label: Optional[str] = None,
+    ax: Optional[plt.Axes] = None,
 ) -> None:
     """Plot RHEED pattern with multiple rendering options.
 
@@ -138,6 +140,12 @@ def plot_rheed(
         X-axis range (min, max) in mm. Default: auto from data with padding
     y_extent : Tuple[float, float], optional
         Y-axis range (min, max) in mm. Default: auto from data with padding
+    title_label : str, optional
+        Additional text to append to the plot title. Default: Title only
+        displays 'RHEED Pattern + the rendering method'
+    ax : matplotlib.axes.Axes, optional
+        Axes object to draw the RHEED pattern on. Default: a new figure and
+        axes are created
     """
     coords: Float[np.ndarray, "N 2"] = np.asarray(
         rheed_pattern.detector_points
@@ -197,7 +205,11 @@ def plot_rheed(
     else:
         cmap = plt.get_cmap(cmap_name)
 
-    _, ax = plt.subplots(figsize=figsize)
+    created_fig = ax is None
+
+    if created_fig:
+        fig, ax = plt.subplots(figsize=figsize)
+
     im = ax.imshow(
         image,
         extent=[x_min, x_max, y_min, y_max],
@@ -207,6 +219,13 @@ def plot_rheed(
     )
     ax.set_xlabel("x_d (mm)")
     ax.set_ylabel("y_d (mm)")
-    ax.set_title(f"RHEED Pattern ({interp_type})")
+
+    if not title_label:
+        ax.set_title(f"RHEED Pattern ({interp_type})")
+    else:
+        ax.set_title(f"RHEED Pattern - {title_label} ({interp_type})")
+
     plt.colorbar(im, ax=ax, label="Intensity (arb. units)")
-    plt.show()
+
+    if created_fig:
+        plt.show()
